@@ -16,6 +16,8 @@ const ENV_FALLBACK: Record<IntegrationProvider, string | undefined> = {
   geniemap: undefined,
   google_maps: undefined,
   canva: process.env.CANVA_API_KEY,
+  elevenlabs: process.env.ELEVENLABS_API_KEY,
+  shotstack: process.env.SHOTSTACK_API_KEY,
 }
 
 /**

@@ -8,6 +8,8 @@ export type IntegrationProvider =
   | "geniemap"
   | "google_maps"
   | "canva"
+  | "elevenlabs"
+  | "shotstack"
 
 export type RegistrationType = "off_plan" | "ready"
 export type SentimentPlatform = "google_trends" | "youtube"

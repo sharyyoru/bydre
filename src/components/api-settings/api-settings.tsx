@@ -10,7 +10,7 @@ import { Plug, KeyRound, Check, Trash2, Copy, Plus } from "lucide-react"
 import { createClient } from "@/lib/supabase/client"
 import { resolveWorkspaceId } from "@/lib/workspace-client"
 
-type Provider = "gemini" | "openai" | "dubai_pulse" | "youtube" | "meta" | "tiktok" | "geniemap" | "google_maps" | "canva"
+type Provider = "gemini" | "openai" | "dubai_pulse" | "youtube" | "meta" | "tiktok" | "geniemap" | "google_maps" | "canva" | "elevenlabs" | "shotstack"
 
 interface CredentialStatus {
   provider: Provider
@@ -38,6 +38,12 @@ const PROVIDER_META: Record<Provider, { label: string; hint: string; hasBaseUrl?
   geniemap: { label: "GenieMap", hint: "Off-plan project inventory & availability", hasBaseUrl: true },
   google_maps: { label: "Google Maps", hint: "Map visualization for off-plan projects" },
   canva: { label: "Canva Connect", hint: "Design templates & creative assets export" },
+  elevenlabs: { label: "ElevenLabs", hint: "AI voiceovers for the Video Studio" },
+  shotstack: {
+    label: "Shotstack",
+    hint: "Video rendering for the Video Studio. Paste the sandbox key and leave the URL empty (or https://api.shotstack.io/edit/stage) for free test renders",
+    hasBaseUrl: true,
+  },
 }
 
 export function ApiSettings({ workspaceId: workspaceIdentifier }: { workspaceId: string }) {
