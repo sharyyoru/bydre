@@ -210,8 +210,28 @@ export function drawDesign(ctx: CanvasRenderingContext2D, d: DesignData, a: Desi
 
   // ---- Photo ----
   const frame = d.layout === "frame"
-  const photoRatio = frame ? 1 : d.format === "square" ? 0.54 : d.format === "story" ? 0.56 : d.format === "a4" ? 0.56 : 0.58
-  const photoH = frame ? bandY : Math.round(H * photoRatio)
+  const maxW = W - pad * 2
+  const hs = Math.round(u * (d.format === "square" ? 3.6 : 4.2))
+  const facts = d.facts.filter((f) => f.label.trim() || f.value.trim()).slice(0, 3)
+  const hasPrice = Boolean(d.price.trim())
+  const factsH = facts.length ? u * 4 : 0
+  const priceBlockH = hasPrice ? u * 5 : 0
+  ctx.font = `600 ${hs}px ${SERIF}`
+  const headLines = d.headline ? wrap(ctx, d.headline, maxW, 2) : []
+  // Height the text block needs, so the photo takes the rest and nothing overlaps.
+  const needed =
+    pad * 1.15 +
+    (d.location ? u * 1.2 : 0) +
+    headLines.length * hs * 1.02 +
+    u * 2.2 +
+    factsH +
+    (facts.length && hasPrice ? u * 1.4 : 0) +
+    priceBlockH +
+    pad * 0.9
+  const maxRatio = d.format === "story" ? 0.62 : d.format === "square" ? 0.5 : 0.58
+  const photoH = frame
+    ? bandY
+    : Math.round(Math.min(H * maxRatio, Math.max(H * 0.3, bandY - needed)))
   if (a.photo) drawCover(ctx, a.photo, 0, 0, W, photoH, d.focusY)
   else placeholder(ctx, 0, 0, W, photoH, p, u)
 
@@ -232,7 +252,7 @@ export function drawDesign(ctx: CanvasRenderingContext2D, d: DesignData, a: Desi
   // tag pill
   const tag = d.tag.trim()
   if (tag) {
-    const fs = Math.round(u * 1.05)
+    const fs = Math.round(u * 1.2)
     ctx.font = `600 ${fs}px ${SANS}`
     const label = /[؀-ۿ]/.test(tag) ? tag : tag.toUpperCase()
     const tw = spacedWidth(ctx, label, fs * 0.18)
@@ -272,7 +292,6 @@ export function drawDesign(ctx: CanvasRenderingContext2D, d: DesignData, a: Desi
     ctx.fillStyle = p.accent
     ctx.fillRect(0, photoH, W, Math.max(4, Math.round(u * 0.3)))
 
-    const maxW = W - pad * 2
     let y = photoH + pad * 1.15
     if (d.location) {
       ctx.fillStyle = p.accent
@@ -280,25 +299,18 @@ export function drawDesign(ctx: CanvasRenderingContext2D, d: DesignData, a: Desi
       spaced(ctx, /[؀-ۿ]/.test(d.location) ? d.location : d.location.toUpperCase(), pad, y, u * 0.22)
       y += u * 1.2
     }
-    if (d.headline) {
-      const hs = Math.round(u * (d.format === "square" ? 3.6 : 4.2))
+    if (headLines.length) {
       ctx.font = `600 ${hs}px ${SERIF}`
       ctx.fillStyle = p.ink
-      const lines = wrap(ctx, d.headline, maxW, 2)
-      for (const line of lines) {
+      for (const line of headLines) {
         y += hs * 1.02
         ctx.fillText(line, pad, y)
       }
     }
 
     // Facts row + price share the space above the band.
-    const facts = d.facts.filter((f) => f.label.trim() || f.value.trim()).slice(0, 3)
-    const hasPrice = Boolean(d.price.trim())
     const bottomLimit = bandY - pad * 0.9
-    const priceBlockH = hasPrice ? u * 5 : 0
-    const factsH = facts.length ? u * 4 : 0
     let fy = Math.max(y + u * 2.2, bottomLimit - priceBlockH - factsH - (hasPrice && facts.length ? u * 1.4 : 0))
-    if (tall) fy = Math.max(y + u * 3, fy)
 
     if (facts.length) {
       ctx.fillStyle = p.rule
@@ -392,14 +404,14 @@ export function drawDesign(ctx: CanvasRenderingContext2D, d: DesignData, a: Desi
       }
       const textMax = Math.max(u * 8, rightEdge - x)
       ctx.fillStyle = p.ink
-      const ns = fitFont(ctx, d.agentName || "", SANS, 700, Math.round(u * 1.4), Math.round(u * 0.95), textMax)
+      const ns = fitFont(ctx, d.agentName || "", SANS, 700, Math.round(u * 1.6), Math.round(u * 1.0), textMax)
       ctx.font = `700 ${ns}px ${SANS}`
       const lines: { text: string; font: string; color: string }[] = []
       if (d.agentName) lines.push({ text: d.agentName, font: `700 ${ns}px ${SANS}`, color: p.ink })
-      if (d.agentTitle) lines.push({ text: d.agentTitle, font: `500 ${Math.round(u * 0.85)}px ${SANS}`, color: p.accent })
+      if (d.agentTitle) lines.push({ text: d.agentTitle, font: `600 ${Math.round(u * 1.0)}px ${SANS}`, color: p.accent })
       const contact = [d.agentPhone, d.agentEmail].filter(Boolean).join("   ·   ")
-      if (contact) lines.push({ text: contact, font: `500 ${Math.round(u * 0.95)}px ${SANS}`, color: p.muted })
-      const lh = u * 1.65
+      if (contact) lines.push({ text: contact, font: `500 ${Math.round(u * 1.05)}px ${SANS}`, color: p.muted })
+      const lh = u * 1.85
       let ty = cy - ((lines.length - 1) * lh) / 2 + u * 0.4
       for (const l of lines) {
         ctx.font = l.font
