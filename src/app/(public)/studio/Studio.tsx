@@ -577,7 +577,7 @@ export default function Studio({ dailyLimit }: { dailyLimit: number }) {
         </section>
 
         <section className={styles.preview}>
-          <div className={styles.canvasWrap} style={{ aspectRatio: `${fmt.w} / ${fmt.h}` }}>
+          <div className={styles.canvasWrap} style={{ aspectRatio: `${fmt.w} / ${fmt.h}`, maxWidth: `min(560px, calc((100vh - 170px) * ${(fmt.w / fmt.h).toFixed(3)}))` }}>
             <canvas ref={canvasRef} className={styles.canvas} />
           </div>
           {needsPermit && <div className={styles.warn}>Add the DLD permit number before you post a property ad.</div>}

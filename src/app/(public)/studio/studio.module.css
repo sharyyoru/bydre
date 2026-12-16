@@ -348,7 +348,6 @@
 }
 .canvasWrap {
   width: 100%;
-  max-width: min(560px, calc((100vh - 140px) * 0.8));
   background: #fff;
   border-radius: 12px;
   overflow: hidden;
