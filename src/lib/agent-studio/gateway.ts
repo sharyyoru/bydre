@@ -5,6 +5,7 @@ const BASE = "https://ai-gateway.vercel.sh/v1"
 
 export const TEXT_MODEL = process.env.STUDIO_TEXT_MODEL || "google/gemini-2.5-flash"
 export const IMAGE_MODEL = process.env.STUDIO_IMAGE_MODEL || "google/gemini-2.5-flash-image"
+export const ASSISTANT_MODEL = process.env.STUDIO_ASSISTANT_MODEL || "anthropic/claude-sonnet-5"
 
 function token(req: NextRequest) {
   return (
@@ -18,6 +19,7 @@ function token(req: NextRequest) {
 type Part =
   | { type: "text"; text: string }
   | { type: "image_url"; image_url: { url: string } }
+  | { type: "file"; file: { filename: string; file_data: string } }
 
 type Message = { role: "system" | "user" | "assistant"; content: string | Part[] }
 
@@ -36,7 +38,7 @@ export class GatewayError extends Error {
 
 export async function chat(
   req: NextRequest,
-  opts: { model: string; messages: Message[]; image?: boolean; temperature?: number }
+  opts: { model: string; messages: Message[]; image?: boolean; temperature?: number; maxTokens?: number }
 ): Promise<ChatResult> {
   const key = token(req)
   if (!key) throw new GatewayError("AI is not switched on for this site yet.", 503)
@@ -50,6 +52,7 @@ export async function chat(
       stream: false,
       ...(opts.image ? { modalities: ["text", "image"] } : {}),
       ...(typeof opts.temperature === "number" ? { temperature: opts.temperature } : {}),
+      ...(typeof opts.maxTokens === "number" ? { max_tokens: opts.maxTokens } : {}),
     }),
   })
 
@@ -57,6 +60,8 @@ export async function chat(
     const body = await res.text().catch(() => "")
     console.error("[studio] gateway error", res.status, body.slice(0, 500))
     if (res.status === 402) throw new GatewayError("AI credits have run out. Ask the marketing team to top up.", 402)
+    if (res.status === 403 && /free tier/i.test(body))
+      throw new GatewayError("AI isn't active yet: the site's AI credit needs a top-up. Ask the marketing team.", 503)
     if (res.status === 401 || res.status === 403) throw new GatewayError("AI is not switched on for this site yet.", 503)
     throw new GatewayError("The AI service is busy. Please try again in a moment.", 502)
   }

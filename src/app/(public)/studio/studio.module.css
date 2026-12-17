@@ -362,3 +362,103 @@
   width: 100%;
   max-width: 560px;
 }
+
+/* Assistant */
+.chat {
+  display: grid;
+  grid-template-rows: 1fr auto;
+  gap: 12px;
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 16px 24px 32px;
+  min-height: calc(100vh - 150px);
+}
+.chatLog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.chatIntro {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 20px;
+  display: grid;
+  gap: 10px;
+}
+.chatIntro h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.chatIntro p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.bubbleMe,
+.bubbleAi {
+  max-width: 88%;
+  border-radius: 16px;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.55;
+  display: grid;
+  gap: 8px;
+}
+.bubbleMe {
+  align-self: flex-end;
+  background: var(--navy);
+  color: #fff;
+}
+.bubbleAi {
+  align-self: flex-start;
+  background: var(--card);
+  border: 1px solid var(--line);
+}
+.bubbleText {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.fileTag {
+  font-size: 12px;
+  font-weight: 600;
+  opacity: 0.8;
+}
+.copyBtn {
+  justify-self: start;
+  background: none;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}
+.chatBar {
+  position: sticky;
+  bottom: 0;
+  background: var(--sand);
+  padding-top: 8px;
+  display: grid;
+  gap: 8px;
+}
+.chatActions {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+.chatActions .primary {
+  min-width: 110px;
+}
+@media (max-width: 960px) {
+  .chat {
+    padding: 12px 14px 24px;
+  }
+  .bubbleMe,
+  .bubbleAi {
+    max-width: 100%;
+  }
+}

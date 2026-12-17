@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import styles from "./studio.module.css"
+import Assistant from "./Assistant"
 import {
   FORMATS,
   STYLES,
@@ -35,7 +36,7 @@ const IMAGE_PRESETS = {
   ],
 }
 
-type Tab = "design" | "ai" | "caption"
+type Tab = "design" | "ai" | "caption" | "assistant"
 type AiMode = "generate" | "edit"
 
 const defaultDesign: DesignData = {
@@ -281,6 +282,7 @@ export default function Studio({ dailyLimit }: { dailyLimit: number }) {
             ["design", "Design"],
             ["ai", "AI photo"],
             ["caption", "Caption"],
+            ["assistant", "Assistant"],
           ] as [Tab, string][]
         ).map(([k, label]) => (
           <button key={k} className={tab === k ? styles.tabOn : styles.tab} onClick={() => setTab(k)}>
@@ -289,7 +291,16 @@ export default function Studio({ dailyLimit }: { dailyLimit: number }) {
         ))}
       </nav>
 
-      <div className={styles.wrap}>
+      {tab === "assistant" && (
+        <Assistant
+          context={[factsText, d.agentName && `Agent: ${d.agentName}`, d.agentPhone && `Phone: ${d.agentPhone}`].filter(Boolean).join("\n")}
+          remaining={remaining}
+          dailyLimit={dailyLimit}
+          onRemaining={setRemaining}
+        />
+      )}
+
+      <div className={styles.wrap} style={tab === "assistant" ? { display: "none" } : undefined}>
         <section className={styles.controls}>
           {tab === "design" && (
             <>
